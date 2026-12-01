@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Fun - Kids Addition</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<div class="game">
+
+    <!-- Top -->
+    <header>
+        <button class="icon">🏠</button>
+
+        <div class="title">
+            <h1>🌴 Math Fun! 🌴</h1>
+            <h2>Kids Addition Game</h2>
+        </div>
+
+        <div>
+            <button class="icon" id="soundBtn" onclick="toggleMusic()">🔇</button>
+            <button class="icon" id="settingsBtn" onclick="openSettings()">⚙️</button>
+        </div>
+    </header>
+
+    <!-- Score -->
+    <div class="stats">
+        <div class="stat">
+            🏆
+            <span>Score</span>
+            <b id="score">0</b>
+        </div>
+
+        <div class="stat">
+            🔥
+            <span>Streak</span>
+            <b id="streak">0</b>
+        </div>
+
+        <div class="stat">
+            ⭐
+            <span>Stars</span>
+            <b id="stars">☆☆☆☆☆</b>
+        </div>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-area">
+        <b id="questionNumber">Question 1 / 10</b>
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+    </div>
+
+    <!-- Main game -->
+    <main>
+
+        <h2>Can you solve this? 🤔</h2>
+
+        <div class="sum">
+    <div class="row">
+        <span class="sign"></span>
+        <span class="digits" id="num1">4</span>
+    </div>
+
+    <div class="row">
+        <span class="sign">+</span>
+        <span class="digits" id="num2">2</span>
+    </div>
+
+    <hr>
+
+    <div class="row">
+        <span class="sign"></span>
+        <span class="digits">?</span>
+    </div>
+</div>
+
+        <input
+            type="number"
+            id="answer"
+            placeholder="Enter Answer..."
+        >
+
+        <button class="check" onclick="checkAnswer()">
+            ✓ CHECK ANSWER
+        </button>
+
+        <div id="message"></div>
+
+    </main>
+
+    <!-- Bottom -->
+    <div class="bottom-buttons">
+        <button>⬅ Previous</button>
+        <button onclick="openSettings()">📊 Levels</button>
+        <button onclick="nextQuestion()">Next ➡</button>
+    </div>
+
+</div>
+
+<!-- Settings popup -->
+<div id="settingsModal" class="modal">
+    <div class="modal-box">
+        <h2>⚙️ Settings</h2>
+        <p>Choose your level</p>
+
+        <button class="level-btn" id="lvl-easy"   onclick="setLevel('easy')">🟢 Easy (1 - 9)</button>
+        <button class="level-btn" id="lvl-medium" onclick="setLevel('medium')">🟡 Medium (10 - 99)</button>
+        <button class="level-btn" id="lvl-hard"   onclick="setLevel('hard')">🔴 Hard (100 - 999)</button>
+
+        <button class="close-btn" onclick="closeSettings()">Close</button>
+    </div>
+</div>
+
+<script>
+// ================= GAME STATE =================
+let score = 0;
+let streak = 0;
+let question = 1;
+
+let num1 = 4;
+let num2 = 2;
+
+// ================= LEVELS =================
+const levels = {
+    easy:   { min: 1,  max: 9  },
+    medium: { min: 10, max: 99 },
+    hard:   { min: 100, max: 999 }
+};
+
+let level = localStorage.getItem("mathLevel") || "easy";
+if (!levels[level]) level = "easy";
+
+function randomNumber() {
+    const { min, max } = levels[level];
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+}
+
+function openSettings() {
+    highlightLevel();
+    document.getElementById("settingsModal").classList.add("show");
+}
+
+function closeSettings() {
+    document.getElementById("settingsModal").classList.remove("show");
+}
+
+function highlightLevel() {
+    document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("lvl-" + level).classList.add("active");
+}
+
+function setLevel(newLevel) {
+    level = newLevel;
+    localStorage.setItem("mathLevel", level);
+    highlightLevel();
+    resetGame();
+    closeSettings();
+}
+
+function resetGame() {
+    score = 0;
+    streak = 0;
+    question = 1;
+
+    document.getElementById("score").textContent = score;
+    document.getElementById("streak").textContent = streak;
+    document.getElementById("questionNumber").textContent = "Question 1 / 10";
+    document.getElementById("progressBar").style.width = "10%";
+
+    generateQuestion();
+}
+
+// Close popup when clicking the dark area outside the box
+document.getElementById("settingsModal").addEventListener("click", function (e) {
+    if (e.target === this) closeSettings();
+});
+
+// ================= SOUND / MUSIC =================
+let soundOn = false;
+let audioCtx = null;
+const bgMusic = new Audio("jungle-music.mp3");
+bgMusic.loop = true;
+bgMusic.volume = 0.4;
+
+function playTone(freq, duration = 0.3, type = "sine", volume = 0.08) {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = type;
+    osc.frequency.value = freq;
+
+    gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+}
+
+function toggleMusic() {
+    const btn = document.getElementById("soundBtn");
+    soundOn = !soundOn;
+    btn.textContent = soundOn ? "🔊" : "🔇";
+
+    if (soundOn) {
+        // browsers can refuse to play - if so, switch the icon back
+        bgMusic.play().catch(function () {
+            soundOn = false;
+            btn.textContent = "🔇";
+        });
+    } else {
+        bgMusic.pause();
+    }
+}
+
+// ================= QUESTIONS =================
+function generateQuestion() {
+
+    num1 = randomNumber();
+    num2 = randomNumber();
+
+    document.getElementById("num1").textContent = num1;
+    document.getElementById("num2").textContent = num2;
+
+    document.getElementById("answer").value = "";
+
+    document.getElementById("message").textContent = "";
+}
+
+function checkAnswer() {
+
+    let userAnswer =
+        Number(document.getElementById("answer").value);
+
+    let correctAnswer = num1 + num2;
+
+    if (userAnswer === correctAnswer) {
+
+        if (soundOn) {
+            playTone(880, 0.15);
+            setTimeout(() => playTone(1175, 0.25), 150);
+        }
+
+        score += 10;
+        streak++;
+
+        document.getElementById("score").textContent = score;
+        document.getElementById("streak").textContent = streak;
+
+        document.getElementById("message").textContent =
+            "🎉 Amazing! Correct! ⭐";
+
+        document.getElementById("message").style.color = "green";
+
+        setTimeout(nextQuestion, 1000);
+
+    } else {
+
+        if (soundOn) playTone(200, 0.3, "sawtooth");
+
+        streak = 0;
+
+        document.getElementById("streak").textContent = streak;
+
+        document.getElementById("message").textContent =
+            "😊 Try again!";
+
+        document.getElementById("message").style.color = "red";
+    }
+}
+
+function nextQuestion() {
+
+    question++;
+
+    if (question > 10) {
+
+        document.getElementById("message").textContent =
+            "🏆 Game Complete! Great Job!";
+
+        question = 1;
+        score = 0;
+        streak = 0;
+
+        document.getElementById("score").textContent = score;
+        document.getElementById("streak").textContent = streak;
+    }
+
+    document.getElementById("questionNumber").textContent =
+        `Question ${question} / 10`;
+
+    document.getElementById("progressBar").style.width =
+        `${question * 10}%`;
+
+    generateQuestion();
+}
+
+document.getElementById("answer").addEventListener("keydown", function(event) {
+
+    if (event.key === "Enter") {
+        checkAnswer();
+    }
+
+});
+
+generateQuestion();
+</script>
+
+<script src="jungle.js"></script>
+</body>
+</html>

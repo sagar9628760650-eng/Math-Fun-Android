@@ -1,0 +1,695 @@
+/* =====================================================
+   MATH FUN - JUNGLE THEME
+   Shared by: new.html, subn.html, muln.html, divn.html
+   (jungle.js adds the vines, butterflies, parrot and the
+    animal friend on every game page)
+   ===================================================== */
+
+:root {
+    --leaf-dark: #0d4d1c;
+    --leaf: #1b8a3a;
+    --wood: #c98a4b;
+    --wood-stripe: #bb7d40;
+    --wood-dark: #7a4a1d;
+    --wood-deep: #5b3612;
+    --cream: #fff8dc;
+    --ink: #2b1a1a;
+
+    --banana: #ffd23f;
+    --croc: #36b866;
+    --elephant: #55aef0;
+    --lion: #ff9a3d;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html {
+    min-height: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+    color: var(--ink);
+
+    background:
+        radial-gradient(ellipse at 50% -5%, rgba(255, 255, 170, 0.85), transparent 48%),
+        linear-gradient(180deg, #9be15d 0%, #3fb54a 42%, #12782f 100%);
+    background-attachment: fixed;
+
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 20px 20px 90px;
+    overflow-x: hidden;
+}
+
+/* ---------- Jungle scenery (pure CSS part) ---------- */
+
+/* slowly turning sun rays */
+html::before {
+    content: "";
+    position: fixed;
+    left: 50%;
+    top: 0;
+    width: 200vmax;
+    height: 200vmax;
+    margin-left: -100vmax;
+    margin-top: -100vmax;
+    background: repeating-conic-gradient(rgba(255, 255, 190, 0.3) 0 8deg, transparent 8deg 22deg);
+    -webkit-mask-image: radial-gradient(circle at center, #000 0, transparent 40%);
+    mask-image: radial-gradient(circle at center, #000 0, transparent 40%);
+    animation: spin 140s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* big leaves in the top corners */
+body::after,
+html::after {
+    content: "🌿";
+    position: fixed;
+    top: -10px;
+    font-size: clamp(70px, 12vw, 130px);
+    line-height: 1;
+    pointer-events: none;
+    z-index: 0;
+}
+
+body::after { left: -14px;  transform: rotate(-20deg); }
+html::after { right: -14px; transform: rotate(20deg) scaleX(-1); }
+
+/* bushes and flowers along the bottom */
+body::before {
+    content: "🌴🌿🌺🌿🌴🌱🌺🌿🌴🌿🌺🌿🌴🌱🌺🌿🌴🌿🌺🌿🌴🌱🌺🌿🌴";
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding-top: 4px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: clamp(36px, 7vw, 58px);
+    line-height: 1.1;
+    background: linear-gradient(180deg, transparent, #0d4d1c 55%);
+    pointer-events: none;
+    z-index: 2;
+}
+
+/* things added by jungle.js */
+.scenery {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.vine {
+    position: absolute;
+    top: 0;
+    width: 7px;
+    background: linear-gradient(90deg, #1f7a2e, #2fa443);
+    border-radius: 0 0 6px 6px;
+    transform-origin: top center;
+    animation: sway 6s ease-in-out infinite;
+}
+
+.vine::after {
+    content: "🍃";
+    position: absolute;
+    bottom: -22px;
+    left: -9px;
+    font-size: 28px;
+}
+
+@keyframes sway {
+    0%, 100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(4deg); }
+}
+
+.flyer {
+    position: absolute;
+    top: 24%;
+    left: -80px;
+    font-size: 48px;
+    animation: fly 18s linear infinite;
+}
+
+@keyframes fly {
+    0%   { transform: translate(0, 0) scaleX(-1); }
+    25%  { transform: translate(28vw, -30px) scaleX(-1); }
+    50%  { transform: translate(60vw, 20px) scaleX(-1); }
+    75%  { transform: translate(90vw, -25px) scaleX(-1); }
+    100% { transform: translate(115vw, 10px) scaleX(-1); }
+}
+
+.butterfly {
+    position: absolute;
+    font-size: 30px;
+    animation: flutter ease-in-out infinite;
+}
+
+@keyframes flutter {
+    0%   { transform: translate(0, 0) rotate(-10deg); }
+    25%  { transform: translate(var(--dx), var(--dy)) rotate(12deg); }
+    50%  { transform: translate(calc(var(--dx) * 0.3), calc(var(--dy) * -1.4)) rotate(-8deg); }
+    75%  { transform: translate(calc(var(--dx) * -0.8), calc(var(--dy) * 0.4)) rotate(10deg); }
+    100% { transform: translate(0, 0) rotate(-10deg); }
+}
+
+/* ---------- Main game board (a wooden frame) ---------- */
+
+.game {
+    position: relative;
+    z-index: 1;
+
+    width: 100%;
+    max-width: 900px;
+    min-height: 90vh;
+
+    background: rgba(255, 248, 220, 0.9);
+    border: 7px solid var(--wood-dark);
+    border-radius: 34px;
+    padding: 20px;
+
+    box-shadow:
+        0 10px 0 var(--wood-deep),
+        0 24px 40px rgba(0, 0, 0, 0.3);
+}
+
+/* ---------- Header ---------- */
+
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.title {
+    text-align: center;
+}
+
+.title h1 {
+    margin: 0;
+    font-size: 42px;
+    color: var(--banana);
+    text-shadow:
+        3px 3px 0 var(--leaf-dark),
+        -3px 3px 0 var(--leaf-dark),
+        3px -3px 0 var(--leaf-dark),
+        -3px -3px 0 var(--leaf-dark),
+        0 7px 0 #06260d;
+}
+
+.title h2 {
+    display: inline-block;
+    margin: 12px 0 5px;
+    background: var(--banana);
+    color: var(--wood-deep);
+    border: 3px solid var(--wood-dark);
+    border-radius: 999px;
+    padding: 6px 24px;
+    box-shadow: 0 4px 0 var(--wood-deep);
+    font-size: 20px;
+}
+
+.icon {
+    border: 3px solid var(--wood-dark);
+    background: linear-gradient(#e0a25a, #b0702f);
+    color: white;
+    width: 55px;
+    height: 55px;
+    border-radius: 18px;
+    font-size: 25px;
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--wood-deep);
+}
+
+.icon:hover {
+    filter: brightness(1.08);
+}
+
+.icon:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+/* ---------- Score cards ---------- */
+
+.stats {
+    display: flex;
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.stat {
+    flex: 1;
+    color: var(--ink);
+    background: linear-gradient(#ffe36e, var(--banana));
+    border: 4px solid white;
+    border-radius: 25px;
+    padding: 12px;
+    text-align: center;
+    font-size: 28px;
+    box-shadow: 0 6px 0 rgba(0, 0, 0, 0.2);
+}
+
+.stat:nth-child(2) {
+    background: linear-gradient(#ffb667, var(--lion));
+}
+
+.stat:nth-child(3) {
+    color: white;
+    background: linear-gradient(#7ac3f7, #3a8fd6);
+}
+
+.stat span {
+    display: block;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.stat b {
+    display: block;
+    font-size: 25px;
+}
+
+/* ---------- Progress ---------- */
+
+.progress-area {
+    background: #fffdf0;
+    color: var(--leaf-dark);
+    border: 3px solid var(--wood-dark);
+    border-radius: 20px;
+    padding: 12px 20px;
+    margin-bottom: 15px;
+}
+
+.progress {
+    height: 20px;
+    background: #d6efc2;
+    border: 2px solid #9fd07a;
+    border-radius: 20px;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+#progressBar {
+    height: 100%;
+    width: 10%;
+    background: repeating-linear-gradient(45deg, #34c04a 0 12px, #28a83d 12px 24px);
+    border-radius: 20px;
+    transition: width .4s;
+}
+
+/* ---------- Question card ---------- */
+
+main {
+    background: rgba(255, 255, 255, 0.96);
+    border: 5px solid #a8743a;
+    border-radius: 30px;
+    padding: 25px;
+    text-align: center;
+    min-height: 430px;
+}
+
+main h2 {
+    margin: 10px 0;
+    color: #14532d;
+    font-size: 30px;
+}
+
+/* the animal friend (added by jungle.js) */
+.buddy {
+    width: 112px;
+    height: 112px;
+    margin: 0 auto 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #fff;
+    border: 5px solid var(--banana);
+    border-radius: 50%;
+    box-shadow: inset 0 -7px 0 rgba(0, 0, 0, 0.08), 0 5px 0 rgba(0, 0, 0, 0.18);
+}
+
+.buddy .animal {
+    display: inline-block;
+    font-size: 66px;
+    line-height: 1;
+}
+
+.buddy[data-animal="monkey"]   { border-color: var(--banana); }
+.buddy[data-animal="croc"]     { border-color: var(--croc); }
+.buddy[data-animal="elephant"] { border-color: var(--elephant); }
+.buddy[data-animal="lion"]     { border-color: var(--lion); }
+
+.buddy[data-animal="monkey"]   .animal { transform-origin: top center; animation: monkey 2s ease-in-out infinite; }
+.buddy[data-animal="croc"]     .animal { animation: chomp 1.5s ease-in-out infinite; }
+.buddy[data-animal="elephant"] .animal { animation: stomp 1.9s ease-in-out infinite; }
+.buddy[data-animal="lion"]     .animal { animation: roar 2.3s ease-in-out infinite; }
+
+@keyframes monkey {
+    0%, 100% { transform: rotate(-14deg); }
+    50%      { transform: rotate(14deg); }
+}
+
+@keyframes chomp {
+    0%, 100% { transform: scale(1) rotate(0); }
+    40%      { transform: scale(1.14, 0.92) rotate(-4deg); }
+    60%      { transform: scale(0.94, 1.1) rotate(3deg); }
+}
+
+@keyframes stomp {
+    0%, 60%, 100% { transform: translateY(0); }
+    30%           { transform: translateY(-12px); }
+    45%           { transform: translateY(0) scaleY(0.92); }
+}
+
+@keyframes roar {
+    0%, 70%, 100% { transform: scale(1); }
+    80%           { transform: scale(1.2) rotate(-6deg); }
+    90%           { transform: scale(1.12) rotate(6deg); }
+}
+
+/* happy jump for a right answer, shake for a wrong one */
+.buddy.cheer .animal {
+    animation: cheer 0.9s ease-out;
+}
+
+.buddy.oops .animal {
+    animation: oops 0.5s ease-in-out;
+}
+
+@keyframes cheer {
+    0%   { transform: translateY(0) scale(1) rotate(0); }
+    35%  { transform: translateY(-26px) scale(1.3) rotate(180deg); }
+    70%  { transform: translateY(0) scale(1.15) rotate(360deg); }
+    100% { transform: translateY(0) scale(1) rotate(360deg); }
+}
+
+@keyframes oops {
+    0%, 100% { transform: translateX(0); }
+    20%      { transform: translateX(-9px) rotate(-8deg); }
+    40%      { transform: translateX(9px) rotate(8deg); }
+    60%      { transform: translateX(-6px) rotate(-5deg); }
+    80%      { transform: translateX(6px) rotate(5deg); }
+}
+
+/* ---------- Vertical sum ---------- */
+
+.sum {
+    display: block;
+    width: fit-content;
+    margin: 15px auto;
+    text-align: left;
+}
+
+.sum .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    font-size: 70px;
+    font-weight: bold;
+    line-height: 1.1;
+    color: var(--leaf-dark);
+}
+
+.sum .sign {
+    width: 60px;
+    text-align: left;
+    color: #c2410c;
+}
+
+.sum .digits {
+    min-width: 110px;
+    text-align: right;
+}
+
+.sum hr {
+    border: none;
+    border-top: 6px solid var(--wood-dark);
+    border-radius: 3px;
+    margin: 8px 0;
+    width: 100%;
+}
+
+/* ---------- Answer box and check button ---------- */
+
+#answer {
+    display: block;
+    margin: 20px auto;
+    width: 300px;
+    max-width: 90%;
+    padding: 15px;
+    border: 4px solid #a8743a;
+    border-radius: 18px;
+    font-family: inherit;
+    font-size: 25px;
+    text-align: center;
+    outline: none;
+    background: #fffdf0;
+}
+
+#answer:focus {
+    border-color: var(--leaf);
+    box-shadow: 0 0 0 4px rgba(54, 184, 102, 0.3);
+}
+
+.check {
+    background: linear-gradient(#71e822, #20b91d);
+    color: white;
+    border: 4px solid white;
+    border-radius: 30px;
+    padding: 16px 45px;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #178313;
+    transition: .15s;
+}
+
+.check:hover {
+    transform: scale(1.05);
+}
+
+.check:active {
+    transform: translateY(5px);
+    box-shadow: none;
+}
+
+#message {
+    font-size: 25px;
+    font-weight: bold;
+    margin-top: 15px;
+    min-height: 30px;
+}
+
+/* ---------- Bottom buttons ---------- */
+
+.bottom-buttons {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.bottom-buttons button {
+    flex: 1;
+    padding: 15px;
+    border: 3px solid var(--wood-dark);
+    border-radius: 25px;
+    background: linear-gradient(#e0a25a, #b0702f);
+    color: white;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    box-shadow: 0 5px 0 var(--wood-deep);
+}
+
+.bottom-buttons button:hover {
+    transform: scale(1.04);
+}
+
+.bottom-buttons button:active {
+    transform: translateY(4px);
+    box-shadow: none;
+}
+
+/* ---------- Settings popup (a wooden sign) ---------- */
+
+.modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 38, 13, 0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.modal.show {
+    display: flex;
+}
+
+.modal-box {
+    background: var(--cream);
+    padding: 25px;
+    border: 7px solid var(--wood-dark);
+    border-radius: 28px;
+    width: 88%;
+    max-width: 340px;
+    text-align: center;
+    box-shadow: 0 10px 0 var(--wood-deep);
+}
+
+.modal-box h2 {
+    color: #14532d;
+    margin: 0 0 5px;
+}
+
+.modal-box p {
+    margin: 0;
+    color: #5a4630;
+    font-weight: bold;
+}
+
+.level-btn,
+.close-btn {
+    display: block;
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    border: 4px solid #5b32d6;
+    border-radius: 16px;
+    background: #fff;
+    color: #5b32d6;
+    cursor: pointer;
+}
+
+#lvl-easy   { border-color: #1f9d57; color: #14693a; }
+#lvl-medium { border-color: #e0a100; color: #8a5a00; }
+#lvl-hard   { border-color: #d9382f; color: #a3202b; }
+
+#lvl-easy.active   { background: #36b866; border-color: #14693a; color: #fff; }
+#lvl-medium.active { background: var(--banana); border-color: #c98f00; color: var(--ink); }
+#lvl-hard.active   { background: #ee5a4f; border-color: #a3202b; color: #fff; }
+
+.level-btn.active {
+    box-shadow: 0 0 0 4px #fff, 0 0 0 7px var(--wood-dark);
+}
+
+.close-btn {
+    background: var(--wood);
+    border-color: var(--wood-dark);
+    color: #fff;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 12px 10px 80px;
+    }
+
+    .game {
+        padding: 14px 10px;
+        border-width: 5px;
+        border-radius: 26px;
+    }
+
+    .icon {
+        width: 44px;
+        height: 44px;
+        font-size: 20px;
+        border-radius: 14px;
+    }
+
+    .title h1 {
+        font-size: 25px;
+    }
+
+    .title h2 {
+        font-size: 14px;
+        padding: 5px 16px;
+    }
+
+    .stats {
+        gap: 5px;
+    }
+
+    .stat {
+        font-size: 20px;
+        padding: 8px;
+    }
+
+    .stat span {
+        font-size: 12px;
+    }
+
+    .stat b {
+        font-size: 18px;
+    }
+
+    main {
+        padding: 18px 10px;
+    }
+
+    main h2 {
+        font-size: 22px;
+    }
+
+    .buddy {
+        width: 88px;
+        height: 88px;
+    }
+
+    .buddy .animal {
+        font-size: 52px;
+    }
+
+    .sum .row {
+        font-size: 52px;
+    }
+
+    .sum .digits {
+        min-width: 90px;
+    }
+
+    .bottom-buttons {
+        gap: 8px;
+    }
+
+    .bottom-buttons button {
+        font-size: 13px;
+        padding: 12px 6px;
+    }
+}
+
+/* ---------- Less motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
